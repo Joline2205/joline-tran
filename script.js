@@ -366,7 +366,7 @@ if (travelMap) {
     const category = d.residence === 'home' ? 'Home'
       : d.residence === 'lived' || d.kind === 'lived' ? 'Lived'
       : d.kind === 'state' ? 'Visited state'
-      : d.kind === 'district' ? 'Visited area' : 'Explored';
+      : d.kind === 'district' ? 'Visited area' : '';
     const label = area && !d.residence ? ''
       : category === 'Lived' && !area && d.duration ? `Lived · ${d.duration}` : category;
     const year = !area && !d.studyTravel && d.year
@@ -604,7 +604,6 @@ if (recitalThumbnail) {
     const quant = work.querySelector('.quanthub-row .experience-copy');
     const kellie = work.querySelector('.quanthub-row .work-endorsement');
     if (!sentry || !nina || !quant || !kellie) return;
-    const centerY = element => { const r = rect(element); return r.y + r.h / 2; };
     const find = name => layer.querySelector(`.sticker-${name}`);
     if (tabletComposition.matches) {
       // The tablet grid reserves side pockets, not additional vertical rows.
@@ -627,7 +626,6 @@ if (recitalThumbnail) {
       placeInPocket('hello', kellie, 'right', 104, .55);
       return;
     }
-    const gap = 8;
     // Include rotation in the fit calculation so even the outer ink remains
     // outside the card, inside the section, and centered on its landmark.
     function size(sticker, maximum) {
@@ -640,80 +638,27 @@ if (recitalThumbnail) {
       sticker.style.width = `${w}px`;
       return { w, h, span: w * span };
     }
-    function beside(name, card, side, y) {
-      const sticker = find(name), r = rect(card);
-      let space = side === 'left' ? r.x : bounds.width - r.x - r.w;
-      const halfHeight = parseFloat(sticker.style.getPropertyValue('--sticker-width')) * sticker.naturalHeight / sticker.naturalWidth / 2 + 4;
-      [sentry, nina, quant, kellie].filter(other => other !== card).forEach(other => {
-        const obstacle = rect(other);
-        if (y + halfHeight <= obstacle.y || y - halfHeight >= obstacle.y + obstacle.h) return;
-        if (side === 'left' && obstacle.x + obstacle.w <= r.x)
-          space = Math.min(space, r.x - obstacle.x - obstacle.w);
-        if (side === 'right' && obstacle.x >= r.x + r.w)
-          space = Math.min(space, obstacle.x - r.x - r.w);
-      });
-      let { w, h, span } = size(sticker, space - gap - 4);
-      let centerX = side === 'left' ? r.x - gap - span / 2 : r.x + r.w + gap + span / 2;
-      if (['tam', 'icp', 'hello'].includes(name)) {
-        // Triple the previous fitted width, using the full page margin rather
-        // than squeezing the annotation into the section's internal gutter.
-        const pageEdge = side === 'left' ? -bounds.left : document.documentElement.clientWidth - bounds.left;
-        const cardEdge = side === 'left' ? r.x : r.x + r.w;
-        const available = Math.abs(cardEdge - pageEdge);
-        const edgePadding = available >= 100 ? 32 : 4;
-        const cardGap = available >= 100 ? 16 : gap;
-        const spanFactor = span / w;
-        w = Math.min(w * 3, Math.max(1, available - edgePadding - cardGap) / spanFactor);
-        h = w * sticker.naturalHeight / sticker.naturalWidth;
-        sticker.style.width = `${w}px`;
-        // The entire rotated rectangle must fit, not just its center. Position
-        // inward from the screen edge while retaining a clear gap to the card.
-        const halfSpan = w * spanFactor / 2;
-        const nearEdge = side === 'left'
-          ? pageEdge + edgePadding + halfSpan
-          : cardEdge + cardGap + halfSpan;
-        const farEdge = side === 'left'
-          ? cardEdge - cardGap - halfSpan
-          : pageEdge - edgePadding - halfSpan;
-        const inward = side === 'left' ? farEdge : nearEdge;
-        centerX = Math.max(nearEdge, Math.min(farEdge, inward));
-      }
-      sticker.style.left = `${centerX - w / 2}px`;
-      sticker.style.top = `${y - h / 2}px`;
+    function underQuote(name, quote, rowEnd, fraction, desired) {
+      const sticker = find(name);
+      const box = rect(quote);
+      const top = box.y + box.h + 16;
+      const available = Math.max(0, rowEnd - top - 8);
+      const ratio = sticker.naturalHeight / sticker.naturalWidth;
+      const angle = Math.abs(parseFloat(sticker.style.getPropertyValue('--sticker-angle'))) * Math.PI / 180;
+      const rotatedHeight = ratio * Math.cos(angle) + Math.sin(angle);
+      const w = Math.min(desired, available / rotatedHeight);
+      const h = w * ratio;
+      sticker.style.width = `${w}px`;
+      sticker.style.left = `${box.x + box.w * fraction - w / 2}px`;
+      sticker.style.top = `${top + (available - h) / 2}px`;
     }
-    beside('tam', sentry, 'left', centerY(sentry.querySelector('.tags')));
-    beside('envelope', nina, 'left', centerY(nina.querySelector('blockquote')));
-    beside('icp', quant, 'right', centerY(quant.querySelector('.company-title')));
-    // Position-only adjustments: retain each width calculated above, and move
-    // its existing box to the new text landmark without rerunning size fitting.
-    const moveCenterY = (name, y) => {
-      const element = find(name);
-      const h = parseFloat(element.style.width) * element.naturalHeight / element.naturalWidth;
-      element.style.top = `${y - h / 2}px`;
-    };
-    moveCenterY('tam', centerY(sentry.querySelector('.experience-narrative p:last-child')) - 20);
-    moveCenterY('icp', rect(quant.querySelector('.experience-narrative')).y);
-    const envelope = find('envelope');
-    const envelopeWidth = parseFloat(envelope.style.width);
-    const angle = Math.abs(parseFloat(envelope.style.getPropertyValue('--sticker-angle'))) * Math.PI / 180;
-    const envelopeSpanFactor = Math.cos(angle) + envelope.naturalHeight / envelope.naturalWidth * Math.sin(angle);
-    const ninaRect = rect(nina);
-    const rightSpace = document.documentElement.clientWidth - bounds.left - ninaRect.x - ninaRect.w;
-    const edgePadding = rightSpace >= 100 ? 32 : 4;
-    const fittedWidth = Math.min(envelopeWidth, Math.max(1, rightSpace - 8 - edgePadding) / envelopeSpanFactor);
-    const envelopeSpan = fittedWidth * envelopeSpanFactor;
-    envelope.style.width = `${fittedWidth}px`;
-    const baseEnvelopeLeft = ninaRect.x + ninaRect.w + 8 + (envelopeSpan - fittedWidth) / 2;
-    const baseEnvelopeRight = bounds.left + baseEnvelopeLeft + fittedWidth / 2 + envelopeSpan / 2;
-    const extraEnvelopeGap = Math.min(20, Math.max(0, document.documentElement.clientWidth - 24 - baseEnvelopeRight));
-    envelope.style.left = `${baseEnvelopeLeft + extraEnvelopeGap}px`;
-    moveCenterY('envelope', centerY(nina.querySelector('blockquote')) + 20);
-    const quote = rect(kellie.querySelector('blockquote'));
-    const author = rect(kellie.querySelector('figcaption'));
-    beside('hello', kellie, 'left', (quote.y + quote.h + author.y) / 2);
+    const quantTop = rect(quant).y;
+    const quantBottom = rect(quant).y + rect(quant).h;
+    underQuote('tam', nina, quantTop, .53, 130);
+    underQuote('envelope', nina, quantTop, .82, 155);
+    underQuote('hello', kellie, quantBottom, .32, 180);
+    underQuote('icp', kellie, quantBottom, .7, 150);
 
-    // Lift the entire existing triangle into the clear strip below Sentry,
-    // above the calculator tables; no background or card geometry is changed.
     const triangle = find('bottom-up');
     const sr = rect(sentry), nr = rect(nina);
     const availableHeight = Math.max(24, nr.y - (sr.y + sr.h) - 20);
@@ -753,59 +698,32 @@ if (recitalThumbnail) {
 })();
 
 
-// Fit the handwritten note between the internship cards.
+// Keep the note in the open space under the Sentry endorsement.
 (() => {
   const work = document.querySelector('#work');
   const note = work?.querySelector('.work-gap-note');
   if (!note) return;
+  const quote = work.querySelector('.sentry-row .work-endorsement');
+  const nextRow = work.querySelector('.quanthub-row');
   function placeNote() {
     const section = work.getBoundingClientRect();
-    const card = work.querySelector('.sentry-row > .experience-copy').getBoundingClientRect();
-    const nextRow = work.querySelector('.quanthub-row').getBoundingClientRect();
-    const quote = work.querySelector('.sentry-row .work-endorsement').getBoundingClientRect();
-    const clearance = 24;
+    const box = quote.getBoundingClientRect();
+    const top = box.bottom + 16;
+    const available = nextRow.getBoundingClientRect().top - top - 8;
     const ratio = 251 / 698;
-    const previousRatio = 247 / 430;
-    const end = quote.left >= card.right ? nextRow.top : Math.min(nextRow.top, quote.top);
-    const height = end - card.bottom - clearance * 2;
-    // The replacement has a wider composition. Preserve roughly the previous
-    // visual area while fitting its original aspect ratio into the same gap.
-    const previousWidth = Math.min(288, card.width - clearance * 2, height / previousRatio);
-    const maxWidth = Math.min(previousWidth * Math.sqrt(previousRatio / ratio) * 1.2, card.width - clearance * 2, height / ratio);
-    note.hidden = true;
-    if (maxWidth < 72) return;
-    const obstacles = [...work.querySelectorAll('.work-doodle-sticker, .work-endorsement, .experience-copy')]
-      .filter(element => element !== work.querySelector('.sentry-row > .experience-copy'))
-      .map(element => element.getBoundingClientRect());
-    const fits = (x, y, w, h) => !obstacles.some(r =>
-      x < r.right + 12 && x + w + 12 > r.left && y < r.bottom + 12 && y + h + 12 > r.top);
-    let placement;
-    for (let width = maxWidth; width >= 72 && !placement; width -= 4) {
-      const h = width * ratio;
-      const y = card.bottom + clearance + (height - h) / 2;
-      const candidates = [];
-      for (let x = card.left + clearance; x + width <= card.right - clearance; x += 4) candidates.push(x);
-      const financialTag = work.querySelector('.sentry-row .tags span:nth-child(2)').getBoundingClientRect();
-      const targetX = (financialTag.left + financialTag.right) / 2 + 12;
-      candidates.sort((a, b) => Math.abs(a + width / 2 - targetX) - Math.abs(b + width / 2 - targetX));
-      const x = candidates.find(x => fits(x, y, width, h));
-      if (x !== undefined) placement = { x, y, width };
-    }
-    if (!placement) return;
-    note.style.width = `${placement.width}px`;
-    note.style.left = `${placement.x - section.left}px`;
-    note.style.top = `${placement.y - section.top}px`;
-    note.hidden = false;
+    const width = Math.min(230, box.width * .32, available / ratio);
+    note.hidden = width < 100;
+    if (note.hidden) return;
+    note.style.width = `${width}px`;
+    note.style.left = `${box.left - section.left + box.width * .19 - width / 2}px`;
+    note.style.top = `${top - section.top + (available - width * ratio) / 2}px`;
   }
-  new ResizeObserver(placeNote).observe(work);
-  note.addEventListener('load', placeNote);
-  Promise.all([...work.querySelectorAll('.work-doodle-sticker')].map(image => image.decode().catch(() => {})))
-    .then(() => requestAnimationFrame(placeNote));
+  const resize = new ResizeObserver(placeNote);
+  resize.observe(work);
+  resize.observe(quote);
   window.addEventListener('resize', placeNote, { passive: true });
   document.fonts.ready.then(placeNote);
-  placeNote();
 })();
-
 
 // Reveal the original word pixels along traced ink centerlines, once per load.
 (() => {
@@ -871,7 +789,7 @@ if (recitalThumbnail) {
       const x = left + fractions[i] * (available - visualWidth);
       const y = quote.top - gaps[i] - visualHeight;
       // Retain each existing center/rotation; shrink only the rendered artwork.
-      const sizeFactor = .375;
+      const sizeFactor = .65;
       tool.style.width = `${width * sizeFactor}px`;
       tool.style.left = `${x - section.left + (visualWidth - width * sizeFactor) / 2}px`;
       tool.style.top = `${y - section.top + (visualHeight - height * sizeFactor) / 2}px`;
@@ -887,33 +805,15 @@ if (recitalThumbnail) {
   document.fonts.ready.then(placeTools);
 })();
 
-// Keep the original Prospecting and Top Down artwork tied to QuantHub, not the viewport.
+// Keep the Top Down artwork aligned with QuantHub.
 (() => {
   const work = document.querySelector('#work');
   const card = work?.querySelector('.quanthub-row .experience-copy');
-  const prospecting = work?.querySelector('.annotation-prospecting');
   const topDown = work?.querySelector('.annotation-top-down');
-  if (!card || !prospecting || !topDown) return;
+  if (!card || !topDown) return;
   function placeAnnotations() {
     const section = work.getBoundingClientRect();
     const tile = card.getBoundingClientRect();
-    const role = card.querySelector('.experience-role');
-    const text = role.firstChild;
-    const strategy = text.textContent.indexOf('STRATEGY');
-    const range = document.createRange();
-    range.setStart(text, strategy);
-    range.setEnd(text, strategy + 1);
-    const start = range.getBoundingClientRect();
-    const precedingQuote = work.querySelector('.sentry-row .work-endorsement').getBoundingClientRect();
-    const sharesColumn = precedingQuote.left < tile.right && precedingQuote.right > tile.left;
-    const freeHeight = sharesColumn ? Math.max(1, tile.top - precedingQuote.bottom - 16) : Infinity;
-    const width = Math.min(180, tile.width * .4, freeHeight * 288 / 86);
-    const height = width * 86 / 288;
-    prospecting.style.width = `${width}px`;
-    prospecting.style.left = `${Math.min(start.left, tile.right - width - 16) - section.left}px`;
-    prospecting.style.top = `${tile.top - section.top - height - (sharesColumn ? 8 : 18)}px`;
-    // The outer margin is narrow on small screens; shrink this new annotation
-    // rather than moving the existing card or clipping the supplied artwork.
     const available = document.documentElement.clientWidth - tile.right;
     const edge = available >= 100 ? 24 : 4;
     const gap = available >= 100 ? 12 : 4;
@@ -921,7 +821,7 @@ if (recitalThumbnail) {
     topDown.style.width = `${sideWidth}px`;
     topDown.style.left = `${tile.right - section.left + gap}px`;
     topDown.style.top = `${tile.bottom - section.top - sideWidth * 133 / 75}px`;
-    [prospecting, topDown].forEach(image => image.classList.add('is-positioned'));
+    topDown.classList.add('is-positioned');
   }
   const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -929,8 +829,8 @@ if (recitalThumbnail) {
       reveal.unobserve(entry.target);
     }
   }), { threshold: .2 });
-  [prospecting, topDown].forEach(image => reveal.observe(image));
-  Promise.all([prospecting.decode(), topDown.decode()].map(promise => promise.catch(() => {})))
+  reveal.observe(topDown);
+  topDown.decode().catch(() => {})
     .then(() => requestAnimationFrame(placeAnnotations));
   const resize = new ResizeObserver(placeAnnotations);
   resize.observe(work);

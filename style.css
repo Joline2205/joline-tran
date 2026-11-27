@@ -1275,7 +1275,6 @@ body { overflow-x: clip; }
 }
 .quanthub-annotation.is-positioned { visibility: visible; }
 .quanthub-annotation.revealed { opacity: 1; }
-.annotation-prospecting.revealed { opacity: .6; }
 @media (prefers-reduced-motion: reduce) {
   .quanthub-annotation { transition: none; }
 }
@@ -1822,4 +1821,26 @@ body {
     margin-top: 0;
   }
   #work .quanthub-row > .experience-main { margin-top: 0; }
+}
+
+#work.work-section { padding-bottom: 20px; }
+#projects.projects-reflections { padding-top: 20px; }
+
+@media (min-width: 1200px) and (hover: hover), (min-width: 1367px) {
+  #work .experience-rows { gap: 16px; }
+}
+
+#contact.contact-section { padding-top: clamp(28px, 4vw, 54px); }
+#contact .contact-grid { align-items: start; }
+#contact .contact-grid > :first-child { display: block; grid-row: auto; }
+#contact .contact-beli-note { margin-top: 8px; align-items: center; }
+#contact .contact-socials { margin-block: 12px 0; }
+@media (min-width: 768px) {
+  #contact .contact-links { display: flex; flex-direction: column; grid-row: auto; align-self: end; }
+}
+@media (max-width: 767px) {
+  #contact .contact-grid { row-gap: 8px; }
+  #contact .handwritten-personal-email,
+  #contact .handwritten-gatech-email { grid-row: 2; }
+  #contact .contact-socials { grid-row: 3; }
 }

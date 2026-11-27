@@ -1813,3 +1813,13 @@ body {
 @media (max-width: 767px) {
   #hero .local-time { display: none; }
 }
+
+.recital-artist-statement { margin-block: 0; }
+
+@media (min-width: 1200px) {
+  #work .sentry-row .experience-story > .work-endorsement,
+  #work .quanthub-row .experience-story > .work-endorsement {
+    margin-top: 0;
+  }
+  #work .quanthub-row > .experience-main { margin-top: 0; }
+}

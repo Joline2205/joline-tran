@@ -753,7 +753,7 @@ if (recitalThumbnail) {
 })();
 
 
-// Center only the new note in the available Sentry/calculator paper gap.
+// Fit the handwritten note between the internship cards.
 (() => {
   const work = document.querySelector('#work');
   const note = work?.querySelector('.work-gap-note');
@@ -761,22 +761,20 @@ if (recitalThumbnail) {
   function placeNote() {
     const section = work.getBoundingClientRect();
     const card = work.querySelector('.sentry-row > .experience-copy').getBoundingClientRect();
-    const calculator = work.querySelector('.quanthub-graphic-overlap').getBoundingClientRect();
+    const nextRow = work.querySelector('.quanthub-row').getBoundingClientRect();
     const quote = work.querySelector('.sentry-row .work-endorsement').getBoundingClientRect();
     const clearance = 24;
     const ratio = 251 / 698;
     const previousRatio = 247 / 430;
-    const end = quote.left >= card.right ? calculator.top : Math.min(calculator.top, quote.top);
+    const end = quote.left >= card.right ? nextRow.top : Math.min(nextRow.top, quote.top);
     const height = end - card.bottom - clearance * 2;
     // The replacement has a wider composition. Preserve roughly the previous
     // visual area while fitting its original aspect ratio into the same gap.
     const previousWidth = Math.min(288, card.width - clearance * 2, height / previousRatio);
     const maxWidth = Math.min(previousWidth * Math.sqrt(previousRatio / ratio) * 1.2, card.width - clearance * 2, height / ratio);
-    // No fallback above or beside Sentry: if the fixed screenshots close this
-    // gap completely, omit this one decoration until there is room again.
     note.hidden = true;
     if (maxWidth < 72) return;
-    const obstacles = [...work.querySelectorAll('.work-doodle-sticker, .work-endorsement, .experience-copy, .work-graphic-container')]
+    const obstacles = [...work.querySelectorAll('.work-doodle-sticker, .work-endorsement, .experience-copy')]
       .filter(element => element !== work.querySelector('.sentry-row > .experience-copy'))
       .map(element => element.getBoundingClientRect());
     const fits = (x, y, w, h) => !obstacles.some(r =>
@@ -834,21 +832,21 @@ if (recitalThumbnail) {
 })();
 
 
-// Scatter the supplied tool drawings above their dashboard, never over its UI.
+// Place the tool drawings above the Sentry endorsement.
 (() => {
   const work = document.querySelector('#work');
   const tools = [...(work?.querySelectorAll('.work-tool-doodle') || [])];
   if (!tools.length) return;
-  const graphic = work.querySelector('.sentry-graphic-overlap');
+  const endorsement = work.querySelector('.sentry-row .work-endorsement');
   const card = work.querySelector('.sentry-row > .experience-copy');
   const fractions = [0, .28, .57, 1];
   function placeTools() {
     const section = work.getBoundingClientRect();
-    const dashboard = graphic.getBoundingClientRect();
+    const quote = endorsement.getBoundingClientRect();
     const tile = card.getBoundingClientRect();
     const stacked = matchMedia('(max-width: 800px)').matches;
-    const left = stacked ? dashboard.left + 12 : tile.right + 20;
-    let right = Math.min(stacked ? dashboard.right - 12 : section.right - 36, document.documentElement.clientWidth - 16);
+    const left = stacked ? quote.left + 12 : tile.right + 20;
+    let right = Math.min(stacked ? quote.right - 12 : section.right - 36, document.documentElement.clientWidth - 16);
     if (stacked) {
       // The existing UP/BOTTOM illustration owns the right side of this gap.
       // Fit only the new drawings into the remaining paper space to its left.
@@ -871,7 +869,7 @@ if (recitalThumbnail) {
       const visualWidth = width * Math.cos(angle) + height * Math.sin(angle);
       const visualHeight = height * Math.cos(angle) + width * Math.sin(angle);
       const x = left + fractions[i] * (available - visualWidth);
-      const y = dashboard.top - gaps[i] - visualHeight;
+      const y = quote.top - gaps[i] - visualHeight;
       // Retain each existing center/rotation; shrink only the rendered artwork.
       const sizeFactor = .375;
       tool.style.width = `${width * sizeFactor}px`;
@@ -884,7 +882,7 @@ if (recitalThumbnail) {
     .then(() => requestAnimationFrame(placeTools));
   const observer = new ResizeObserver(placeTools);
   observer.observe(work);
-  observer.observe(graphic);
+  observer.observe(endorsement);
   window.addEventListener('resize', placeTools, { passive: true });
   document.fonts.ready.then(placeTools);
 })();

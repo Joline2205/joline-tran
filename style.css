@@ -1187,18 +1187,9 @@ body { overflow-x: clip; }
 }
 
 /* Doodles reveal independently without changing their positioned boxes. */
-.work-sticker-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: visible; clip-path: none; contain: none; }
 .work-doodle-sticker { position: absolute; width: var(--sticker-width); height: auto; max-width: none; pointer-events: none; user-select: none; opacity: var(--sticker-opacity, 1); transform: rotate(var(--sticker-angle)); transform-origin: center; transition: opacity .45s ease-out, transform .55s cubic-bezier(.22,1.25,.36,1); }
-.sticker-envelope, .sticker-hello { --sticker-opacity: .7; }
-.work-sticker-layer.is-ready .work-doodle-sticker { opacity: 0; transform: translateY(8px) scale(.8) rotate(calc(var(--sticker-angle) + 4deg)); transition: none; }
-.work-sticker-layer.is-ready .work-doodle-sticker.revealed { opacity: var(--sticker-opacity, 1); transform: rotate(var(--sticker-angle)); transition: opacity .45s ease-out, transform .55s cubic-bezier(.22,1.25,.36,1); transition-delay: var(--sticker-delay); }
+.sticker-envelope { --sticker-opacity: .7; }
 @media (max-width: 800px) { .work-doodle-sticker { width: calc(var(--sticker-width) * .8); } }
-@media (prefers-reduced-motion: reduce) {
-  .work-sticker-layer .work-doodle-sticker,
-  .work-sticker-layer.is-ready .work-doodle-sticker,
-  .work-sticker-layer.is-ready .work-doodle-sticker.revealed { transition: none; opacity: var(--sticker-opacity, 1); transform: rotate(var(--sticker-angle)); }
-}
-
 /* Supplied script artwork replaces the hero's typeset interaction hint. */
 .hero-hover-graphic { position: absolute; bottom: 20px; right: 40px; width: 210px; height: auto; aspect-ratio: 430 / 247; z-index: 5; pointer-events: none; animation: hint-breathe 4s ease-in-out infinite alternate; }
 .hero-hover-graphic svg { display: block; width: 100%; height: auto; }
@@ -1260,7 +1251,6 @@ body { overflow-x: clip; }
 
 /* Four independent annotations, positioned from the dashboard by script. */
 .work-tool-doodle { visibility: hidden; --sticker-opacity: .4; }
-.work-tool-doodle.is-placed { visibility: visible; }
 
 /* Supplied QuantHub annotations: placement follows the actual card geometry. */
 .quanthub-annotation {
@@ -1424,7 +1414,7 @@ body { overflow-x: clip; }
 /* Mobile is a separate composition; the detailed desktop artboard is unchanged. */
 @media (max-width: 768px) {
   .mobile-decorative-arrow { display: none !important; }
-  #work .work-sticker-layer, #work .work-gap-note { display: none; }
+  #work .work-heading .work-languages, #work .work-heading .work-small-doodles, #work .work-heading .work-gap-note { display: none; }
 
   /* Keep a clear handwritten lane immediately above the keyboard. */
   #hero { min-height: max(85svh, 700px); }
@@ -1517,10 +1507,6 @@ body { overflow-x: clip; }
     margin: 0;
   }
   #work .sentry-row .experience-story > .work-endorsement { margin-left: auto; }
-  #work .work-sticker-layer { display: block; }
-  #work .work-sticker-layer > :not(.sticker-tam):not(.sticker-icp):not(.sticker-hello):not(.sticker-envelope),
-  #work .work-gap-note { display: none; }
-  #work .sticker-tam, #work .sticker-icp, #work .sticker-hello, #work .sticker-envelope { display: block; }
 
   #hero {
     display: flex;
@@ -1843,4 +1829,81 @@ body {
   #contact .handwritten-personal-email,
   #contact .handwritten-gatech-email { grid-row: 2; }
   #contact .contact-socials { grid-row: 3; }
+}
+
+#work.work-section { padding-bottom: 12px; }
+#projects.projects-reflections { padding-top: 12px; }
+
+#work .experience-rows { gap: 24px; }
+#work .experience-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+#work .sentry-row > .experience-copy,
+#work .quanthub-row > .experience-main,
+#work .quanthub-row .experience-copy,
+#work .experience-row > .experience-story {
+  grid-area: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  justify-self: stretch;
+}
+#work .experience-row > .experience-story { padding-top: 0; }
+#work .experience-row > .experience-story > .work-endorsement {
+  width: 100%;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  #work .work-heading {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.1fr) auto;
+    align-items: center;
+    column-gap: clamp(12px, 3vw, 44px);
+    margin-bottom: 12px;
+  }
+  #work .work-heading .section-heading { margin-bottom: 8px; }
+  #work .work-languages,
+  #work .work-small-doodles {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.4vw, 22px);
+  }
+  #work .work-heading .work-doodle-sticker {
+    position: static;
+    max-width: 100%;
+  }
+  #work .work-heading .work-tool-doodle {
+    visibility: visible;
+    width: calc(var(--sticker-width) * .5);
+    max-height: 36px;
+    object-fit: contain;
+  }
+  #work .work-heading .sticker-bottom-up { width: 20px; }
+  #work .work-small-doodles .sticker-tam { width: clamp(58px, 7vw, 100px); }
+  #work .work-small-doodles .sticker-envelope { width: clamp(58px, 7.6vw, 110px); }
+  #work .work-heading .work-gap-note {
+    position: static;
+    display: block;
+    width: min(100%, 344px);
+    justify-self: center;
+  }
+}
+
+@media (min-width: 1000px) {
+  #work .experience-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+  }
+  #work .experience-row {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    gap: inherit;
+    align-items: stretch;
+  }
+  #work .sentry-row > .experience-copy,
+  #work .quanthub-row .experience-copy,
+  #work .experience-row > .experience-story > .work-endorsement { height: 100%; }
 }

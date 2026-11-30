@@ -1694,7 +1694,7 @@ body {
 /* Targeted project metadata, quiz guidance, and permanent Home badge. */
 #projects .journal-project-link { min-height: 0; padding: 24px; gap: 0; }
 .journal-project-link .project-date { display: block; font-size: 11px; color: var(--muted); margin-bottom: 16px; }
-#projects .journal-project-link > p { margin-bottom: 20px; }
+#projects .journal-project-link > p { margin-bottom: 0; }
 #projects .journal-project-link .draft-action { margin-top: 0; }
 .quiz-instruction { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 12px 0 0; }
 .stay-progress.stay-home { background: var(--wash); }
@@ -1856,3 +1856,7 @@ body {
     - max(0px, (100vw - 1520px) / 2) - var(--section-gutter)
   );
 }
+
+#work .experience-role { font-size: 0.72rem; margin-bottom: 16px; }
+#work .experience-copy .company-title { font-size: 1.75rem; }
+#work .experience-copy .company-title svg { width: 26px; height: 26px; }

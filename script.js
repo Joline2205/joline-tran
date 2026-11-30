@@ -586,66 +586,6 @@ if (recitalThumbnail) {
 }
 
 
-// Reveal the original word pixels along traced ink centerlines, once per load.
-(() => {
-  const note = document.querySelector('.work-gap-note');
-  if (!note) return;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let observer, completion;
-  const finish = () => {
-    clearTimeout(completion);
-    note.classList.remove('writing-ready', 'is-writing');
-    note.classList.add('is-written');
-    observer?.disconnect();
-  };
-  if (motion.matches || !('IntersectionObserver' in window)) { finish(); return; }
-  note.classList.add('writing-ready');
-  observer = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    note.classList.add('is-writing');
-    observer.disconnect();
-    completion = setTimeout(finish, 1850);
-  }, { threshold: .25 });
-  observer.observe(note);
-  motion.addEventListener('change', event => { if (event.matches) finish(); });
-})();
-
-
-// Keep the Top Down artwork aligned with QuantHub.
-(() => {
-  const work = document.querySelector('#work');
-  const card = work?.querySelector('.quanthub-row .experience-copy');
-  const topDown = work?.querySelector('.annotation-top-down');
-  if (!card || !topDown) return;
-  function placeAnnotations() {
-    const section = work.getBoundingClientRect();
-    const tile = card.getBoundingClientRect();
-    const available = document.documentElement.clientWidth - tile.right;
-    const edge = available >= 100 ? 24 : 4;
-    const gap = available >= 100 ? 12 : 4;
-    const sideWidth = Math.max(1, Math.min(66, available - edge - gap));
-    topDown.style.width = `${sideWidth}px`;
-    topDown.style.left = `${tile.right - section.left + gap}px`;
-    topDown.style.top = `${tile.bottom - section.top - sideWidth * 133 / 75}px`;
-    topDown.classList.add('is-positioned');
-  }
-  const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('revealed');
-      reveal.unobserve(entry.target);
-    }
-  }), { threshold: .2 });
-  reveal.observe(topDown);
-  topDown.decode().catch(() => {})
-    .then(() => requestAnimationFrame(placeAnnotations));
-  const resize = new ResizeObserver(placeAnnotations);
-  resize.observe(work);
-  resize.observe(card);
-  window.addEventListener('resize', placeAnnotations, { passive: true });
-  document.fonts.ready.then(placeAnnotations);
-})();
-
-
 // Remove the opaque sheet with a straight clip; only the horizontal lip is torn.
 const paperContact = document.querySelector('#contact');
 if (paperContact && window.CSS && CSS.supports('clip-path', 'inset(0)')) {

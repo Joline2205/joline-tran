@@ -810,8 +810,16 @@ body { background-color: var(--bg); background-image: radial-gradient(var(--pape
 .experience-copy .context { font-size: 11px; margin-top: 18px; }
 .company-link { display: inline-block; font-size: 11px; margin-top: 10px; padding-bottom: 3px; border-bottom: 1px solid var(--line); color: var(--muted); }
 .company-link:hover { color: var(--accent); border-color: var(--accent); }
-.experience-narrative { border-top: 1px solid var(--line); margin-top: 27px; padding-top: 8px; }
-.experience-narrative p { font-size: 14px; line-height: 1.9; color: var(--muted); margin: 17px 0px 0px; }
+.experience-narrative {
+  border-top: 1px solid var(--line);
+  margin: 14px 0 0;
+  padding: 12px 0 0 1.25rem;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.experience-narrative li + li { margin-top: 8px; }
+.experience-narrative strong { color: var(--ink); }
 .experience-copy .tools { margin-top: 23px; }
 .experience-copy .tags { margin-bottom: 0px; }
 .experience-story { padding-top: 34px; min-width: 0px; }
@@ -1090,10 +1098,7 @@ body { background-color: var(--bg); background-image: radial-gradient(var(--pape
 #work .sentry-graphic-overlap { width: min(120%,calc(100% + 80px + var(--work-gutter) - 8px + max(0px,calc((100vw - 1680px)/2)))); margin-left: -80px; opacity: 0.54; max-height: none; height: auto; overflow: visible; position: relative; z-index: 1; }
 #work .sentry-row .experience-story > .work-endorsement { margin: -65px 0px 0px 24px; position: relative; z-index: 3; }
 #work .sentry-row > .experience-copy { align-self: start; display: block; min-height: 0px; height: auto; position: relative; z-index: 2; }
-#work .sentry-row .experience-narrative { padding-top: 12px; margin-top: 22px; }
-#work .sentry-row .experience-narrative p { margin: 0px 0px 12px; }
 #work .sentry-row > .experience-copy .tools { margin: 12px 0px 0px; padding-top: 0px; }
-#work .sentry-row > .experience-copy .tags { margin-top: 18px; }
 @media (max-width: 800px) {
 #work .sentry-graphic-overlap { width: 100%; margin-left: 0px; }
 #work .sentry-row .experience-story > .work-endorsement { margin: -35px 0px 0px 12px; }
@@ -1155,7 +1160,6 @@ body { overflow-x: clip; }
 }
 :root { --reinforcement-band: rgba(140,155,168,.45); }
 #work .work-endorsement { overflow: visible; }
-.reinforcement-sticker { width: 34px; height: 34px; position: absolute; bottom: -17px; right: 28px; z-index: 5; pointer-events: none; user-select: none; opacity: 0.6; fill: none; }
 .sticker-band { stroke: var(--reinforcement-band); }
 #work .company-heading-link { display: inline-flex; align-items: center; gap: 13px; color: inherit; text-decoration: none; transition: color 0.25s; }
 #work .company-heading-link:hover, #work .company-heading-link:focus-visible { color: rgb(107, 139, 155); }
@@ -1198,30 +1202,6 @@ body { overflow-x: clip; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-hover-graphic { animation: none; opacity: .85; }
-}
-
-/* Independent addition: its positioning never participates in card layout. */
-.work-gap-note { position: absolute; width: 437px; height: auto; aspect-ratio: 698 / 251; z-index: 5; pointer-events: none; user-select: none; }
-
-/* Only the original ink forming “vibe codes” participates in pen drawing. */
-.work-gap-note { opacity: .7; }
-.vibe-artwork { display: block; width: 100%; height: auto; }
-.vibe-lettering { mask: none; }
-.writing-ready .vibe-lettering { mask: url(#vibe-pen-mask); }
-.writing-ready .vibe-ink-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.is-writing .vibe-ink-stroke { animation: draw-vibe-ink var(--ink-duration) linear var(--ink-delay) both; }
-@keyframes draw-vibe-ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .writing-ready .vibe-lettering { mask: none; }
-  .vibe-ink-stroke { animation: none !important; stroke-dashoffset: 0 !important; }
-}
-
-.vibe-rest-layer, .vibe-word-layer { display: none; }
-.writing-ready .vibe-rest-layer, .writing-ready .vibe-word-layer { display: inline; }
-.writing-ready .vibe-finished-art { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .writing-ready .vibe-rest-layer, .writing-ready .vibe-word-layer { display: none; }
-  .writing-ready .vibe-finished-art { display: inline; }
 }
 
 /* The thank-you note reuses the recital accordion's existing visual treatment. */
@@ -1414,7 +1394,6 @@ body { overflow-x: clip; }
 /* Mobile is a separate composition; the detailed desktop artboard is unchanged. */
 @media (max-width: 768px) {
   .mobile-decorative-arrow { display: none !important; }
-  #work .work-heading .work-languages, #work .work-heading .work-small-doodles, #work .work-heading .work-gap-note { display: none; }
 
   /* Keep a clear handwritten lane immediately above the keyboard. */
   #hero { min-height: max(85svh, 700px); }
@@ -1809,8 +1788,6 @@ body {
   #work .quanthub-row > .experience-main { margin-top: 0; }
 }
 
-#work.work-section { padding-bottom: 20px; }
-#projects.projects-reflections { padding-top: 20px; }
 
 @media (min-width: 1200px) and (hover: hover), (min-width: 1367px) {
   #work .experience-rows { gap: 16px; }
@@ -1831,8 +1808,6 @@ body {
   #contact .contact-socials { grid-row: 3; }
 }
 
-#work.work-section { padding-bottom: 12px; }
-#projects.projects-reflections { padding-top: 12px; }
 
 #work .experience-rows { gap: 24px; }
 #work .experience-row {
@@ -1856,42 +1831,6 @@ body {
   margin: 0;
 }
 
-@media (min-width: 768px) {
-  #work .work-heading {
-    display: grid;
-    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.1fr) auto;
-    align-items: center;
-    column-gap: clamp(12px, 3vw, 44px);
-    margin-bottom: 12px;
-  }
-  #work .work-heading .section-heading { margin-bottom: 8px; }
-  #work .work-languages,
-  #work .work-small-doodles {
-    display: flex;
-    align-items: center;
-    gap: clamp(8px, 1.4vw, 22px);
-  }
-  #work .work-heading .work-doodle-sticker {
-    position: static;
-    max-width: 100%;
-  }
-  #work .work-heading .work-tool-doodle {
-    visibility: visible;
-    width: calc(var(--sticker-width) * .5);
-    max-height: 36px;
-    object-fit: contain;
-  }
-  #work .work-heading .sticker-bottom-up { width: 20px; }
-  #work .work-small-doodles .sticker-tam { width: clamp(58px, 7vw, 100px); }
-  #work .work-small-doodles .sticker-envelope { width: clamp(58px, 7.6vw, 110px); }
-  #work .work-heading .work-gap-note {
-    position: static;
-    display: block;
-    width: min(100%, 344px);
-    justify-self: center;
-  }
-}
-
 @media (min-width: 1000px) {
   #work .experience-rows {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1907,3 +1846,6 @@ body {
   #work .quanthub-row .experience-copy,
   #work .experience-row > .experience-story > .work-endorsement { height: 100%; }
 }
+
+#work .experience-copy { padding: clamp(18px, 2vw, 24px); }
+#work .experience-copy .tags { margin: 14px 0 0; }

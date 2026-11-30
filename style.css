@@ -819,7 +819,6 @@ body { background-color: var(--bg); background-image: radial-gradient(var(--pape
   color: var(--muted);
 }
 .experience-narrative li + li { margin-top: 8px; }
-.experience-narrative strong { color: var(--ink); }
 .experience-copy .tools { margin-top: 23px; }
 .experience-copy .tags { margin-bottom: 0px; }
 .experience-story { padding-top: 34px; min-width: 0px; }
@@ -1574,9 +1573,11 @@ body {
 }
 #contact .section-title, #contact .contact-headline, #contact .contact-note { color: #fff; }
 #contact .section-num { color: #c8d8e0; }
-.contact-beli-note { display: flex; align-items: flex-start; gap: 18px; margin-top: 28px; }
-.contact-beli-link { display: flex; align-items: center; justify-content: center; flex: 0 0 60px; min-height: 48px; transform: rotate(5deg); opacity: .9; }
-.contact-beli-link img { display: block; width: 60px; height: auto; filter: brightness(0) invert(1); }
+.contact-grid { --beli-width: 60px; --beli-gap: 18px; }
+.contact-headline { margin-inline-start: calc(var(--beli-width) + var(--beli-gap)); }
+.contact-beli-note { display: flex; align-items: flex-start; gap: var(--beli-gap); margin-top: 28px; }
+.contact-beli-link { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--beli-width); min-height: 48px; transform: rotate(5deg); opacity: .9; }
+.contact-beli-link img { display: block; width: var(--beli-width); height: auto; filter: brightness(0) invert(1); }
 .contact-beli-link:hover, .contact-beli-link:focus-visible { opacity: 1; }
 #contact .contact-note { margin: 0; max-width: 440px; font-size: clamp(.9rem, 1.1vw, 1rem); line-height: 1.75; }
 /* Animate the artwork inside stable 44px+ hit targets; preserve link hover lifts. */
@@ -1586,9 +1587,7 @@ body {
 .social-doodle-link:nth-child(4) img { animation-duration: 9s; animation-delay: -1.5s; }
 @keyframes social-float { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
 @media (max-width: 600px) {
-  .contact-beli-note { gap: 14px; }
-  .contact-beli-link { flex-basis: 48px; }
-  .contact-beli-link img { width: 48px; }
+  .contact-grid { --beli-width: 48px; --beli-gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .social-doodle-link img { animation: none; }
@@ -1849,3 +1848,11 @@ body {
 
 #work .experience-copy { padding: clamp(18px, 2vw, 24px); }
 #work .experience-copy .tags { margin: 14px 0 0; }
+
+/* Align the About heading with Work while retaining About’s content width. */
+#about > .section-heading {
+  margin-inline-start: calc(
+    max(0px, (100vw - 1680px) / 2) + var(--work-gutter)
+    - max(0px, (100vw - 1520px) / 2) - var(--section-gutter)
+  );
+}

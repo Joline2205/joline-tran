@@ -291,23 +291,24 @@ document.querySelectorAll('.photo-bubble').forEach((bubble) => {
 const glasgowDayFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit'
 });
+const glasgowArrival = Date.UTC(2026, 8, 14);
+const glasgowDeparture = Date.UTC(2026, 11, 19);
+const millisecondsPerDay = 86400000;
+const glasgowStayDays = (glasgowDeparture - glasgowArrival) / millisecondsPerDay;
+
 function updateGlasgowProgress(now = new Date()) {
   const parts = Object.fromEntries(glasgowDayFormat.formatToParts(now).map((part) => [part.type, part.value]));
   const currentDay = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
-  const elapsed = Math.max(0, Math.min(106, Math.floor((currentDay - Date.UTC(2026, 8, 10)) / 86400000)));
-  const label = `Day ${elapsed} of 106`;
+  const elapsed = Math.max(0, Math.min(glasgowStayDays, (currentDay - glasgowArrival) / millisecondsPerDay));
+  const label = currentDay >= glasgowDeparture ? `${glasgowStayDays} days` : `Day ${elapsed} of ${glasgowStayDays}`;
   document.querySelectorAll('[data-glasgow-progress]').forEach((badge) => {
     if (badge.textContent !== label) badge.textContent = label;
-    badge.style.setProperty('--stay-progress', `${elapsed / 106 * 100}%`);
+    badge.style.setProperty('--stay-progress', `${elapsed / glasgowStayDays * 100}%`);
   });
   const pin = document.querySelector('.map-pin[data-city="Glasgow"]');
   if (pin) {
     pin.dataset.duration = label;
     pin.setAttribute('aria-label', `Glasgow, ${pin.dataset.country} · Lived · ${label} · ${pin.dataset.context} · ${pin.dataset.year}`);
-    if (pin.getAttribute('aria-pressed') === 'true') {
-      const category = document.querySelector('.city-category');
-      if (category && category.textContent !== `Lived · ${label}`) category.textContent = `Lived · ${label}`;
-    }
   }
 }
 
@@ -330,17 +331,13 @@ if (atlantaClock && glasgowClock) {
   setInterval(updateLocalClocks, 1000);
 }
 
-// The map runs entirely locally; its native select also exposes tightly grouped cities.
+// The map supports regional views and interactive pins.
 const travelMap = document.querySelector('.travel-map');
 if (travelMap) {
   const canvas = travelMap.querySelector('.map-canvas');
   const geography = travelMap.querySelector('.world-geography');
   const pins = [...travelMap.querySelectorAll('.map-pin')];
   const tooltip = travelMap.querySelector('.map-tooltip');
-  const travelSection = travelMap.closest('.travel-section');
-  const picker = travelSection.querySelector('#travel-place');
-  const cityDetails = travelSection.querySelector('.city-detail-content');
-  const emptyDetails = travelSection.querySelector('.city-empty');
   const views = { world: [0, 0, 1000, 420], 'north-america': [40, 65, 350, 147], europe: [400, 40, 360, 151.2], asia: [720, 55, 260, 190] };
   let selectedPin = null;
   let tooltipPin = null;
@@ -370,7 +367,7 @@ if (travelMap) {
       : category === 'Lived' && !area && d.duration ? `Lived · ${d.duration}` : category;
     const year = !area && !d.studyTravel && d.year
       ? `${d.yearLabel ? d.yearLabel + ': ' : ''}${d.year}` : '';
-    return { category, label, year, context: d.context || '', group: area ? 'states' : 'cities' };
+    return { label, year, context: d.context || '' };
   }
   function showTooltip(pin) {
     hideTooltip();
@@ -385,40 +382,6 @@ if (travelMap) {
     pin.setAttribute('aria-describedby', 'map-tooltip');
     positionTooltip(pin);
   }
-  // Short native lists avoid the old popup's scroll arrow beside the states heading.
-  const placeGroups = travelSection.querySelector('.place-groups');
-  const allPlaceOptions = [...picker.options].slice(1);
-  const placeholder = picker.options[0].cloneNode(true);
-  let currentGroup = '';
-  function setPlaceGroup(group) {
-    if (currentGroup === group) return;
-    currentGroup = group;
-    emptyDetails.textContent = group === 'states' ? 'Select a state, area, or map pin to see its details.' : 'Select a city or a map pin to see its details.';
-    const options = allPlaceOptions.filter(option => locationInfo(pins[Number(option.value)]).group === group);
-    if (group === 'states') options.sort((a, b) => {
-      const aArea = pins[Number(a.value)].dataset.kind === 'district';
-      const bArea = pins[Number(b.value)].dataset.kind === 'district';
-      return Number(aArea) - Number(bArea) || a.textContent.localeCompare(b.textContent, 'en');
-    });
-    const label = group === 'states' ? 'Choose a state or area' : 'Choose a city';
-    const prompt = placeholder.cloneNode(true);
-    prompt.textContent = label;
-    picker.replaceChildren(prompt, ...options);
-    travelSection.querySelector('.place-label').textContent = label;
-    placeGroups.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.placeGroup === group)));
-  }
-  setPlaceGroup('cities');
-  placeGroups.hidden = false;
-  placeGroups.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
-    if (button.dataset.placeGroup === currentGroup) return;
-    setPlaceGroup(button.dataset.placeGroup);
-    picker.value = '';
-    selectedPin = null;
-    pins.forEach(pin => pin.setAttribute('aria-pressed', 'false'));
-    hideTooltip();
-    cityDetails.hidden = true;
-    emptyDetails.hidden = false;
-  }));
   function setView(name) {
     const [x, y, width, height] = views[name];
     geography.setAttribute('viewBox', views[name].join(' '));
@@ -437,22 +400,6 @@ if (travelMap) {
   function selectPin(pin) {
     selectedPin = pin;
     pins.forEach((other) => other.setAttribute('aria-pressed', String(other === pin)));
-    const info = locationInfo(pin);
-    setPlaceGroup(info.group);
-    picker.value = String(pins.indexOf(pin));
-    emptyDetails.hidden = true;
-    cityDetails.hidden = false;
-    cityDetails.querySelector('.city-detail-title').textContent = `${pin.dataset.city}, ${pin.dataset.country}`;
-    const category = cityDetails.querySelector('.city-category');
-    category.textContent = info.label;
-    category.hidden = !info.label;
-    category.dataset.category = info.category.toLowerCase();
-    const year = cityDetails.querySelector('.city-year');
-    year.hidden = !info.year;
-    year.textContent = info.year;
-    const context = cityDetails.querySelector('.city-context');
-    context.hidden = !info.context;
-    context.textContent = info.context;
     showTooltip(pin);
   }
   pins.forEach((pin) => {
@@ -468,19 +415,6 @@ if (travelMap) {
         pins.forEach((other) => other.setAttribute('aria-pressed', 'false'));
       }
     });
-  });
-  picker.addEventListener('change', () => {
-    if (picker.value === '') {
-      hideTooltip();
-      selectedPin = null;
-      pins.forEach((pin) => pin.setAttribute('aria-pressed', 'false'));
-      cityDetails.hidden = true;
-      emptyDetails.hidden = false;
-      return;
-    }
-    const pin = pins[Number(picker.value)];
-    if (pin.hidden) setView(pin.dataset.kind === 'state' || pin.dataset.kind === 'district' ? 'north-america' : 'world');
-    selectPin(pin);
   });
   travelMap.querySelectorAll('[data-map-view]').forEach((button) => {
     button.addEventListener('click', () => setView(button.dataset.mapView));

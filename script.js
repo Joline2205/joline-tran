@@ -312,23 +312,21 @@ function updateGlasgowProgress(now = new Date()) {
   }
 }
 
-// Two live local clocks, with automatic daylight-saving changes in each zone.
+// Atlanta local time, with automatic daylight-saving changes.
 const atlantaClock = document.querySelector('#atlanta-clock');
-const glasgowClock = document.querySelector('#glasgow-clock');
-if (atlantaClock && glasgowClock) {
-  const clockOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZoneName: 'short' };
-  const atlantaFormat = new Intl.DateTimeFormat('en-US', { ...clockOptions, timeZone: 'America/New_York' });
-  // en-GB names the UK zone BST/GMT instead of a generic GMT+1 offset.
-  const glasgowFormat = new Intl.DateTimeFormat('en-GB', { ...clockOptions, timeZone: 'Europe/London' });
-  function updateLocalClocks() {
+if (atlantaClock) {
+  const atlantaFormat = new Intl.DateTimeFormat('en-US', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: true, timeZoneName: 'short', timeZone: 'America/New_York'
+  });
+  function updateLocalClock() {
     const now = new Date();
-    atlantaClock.dateTime = glasgowClock.dateTime = now.toISOString();
+    atlantaClock.dateTime = now.toISOString();
     atlantaClock.textContent = atlantaFormat.format(now);
-    glasgowClock.textContent = glasgowFormat.format(now).replace(/\b(am|pm)\b/g, (period) => period.toUpperCase());
     updateGlasgowProgress(now);
   }
-  updateLocalClocks();
-  setInterval(updateLocalClocks, 1000);
+  updateLocalClock();
+  setInterval(updateLocalClock, 1000);
 }
 
 // The map supports regional views and interactive pins.

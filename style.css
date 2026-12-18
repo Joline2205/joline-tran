@@ -1870,3 +1870,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .wordmark-face { transition: none; }
 }
+
+/* Let the project cards use the available space on wide screens. */
+@media (min-width: 801px) {
+  #projects.projects-reflections {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline-start: calc(max(0px, (100vw - 1520px) / 2) + var(--section-gutter));
+    padding-inline-end: clamp(16px, 2vw, 32px);
+  }
+  #projects .reflections-layout {
+    grid-template-columns: minmax(0, min(46.5%, 660px)) minmax(0, 1fr);
+  }
+}
+#projects .journal-project-link > p { max-width: 65ch; }

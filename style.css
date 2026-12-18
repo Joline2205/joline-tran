@@ -1840,3 +1840,33 @@ body {
 #work .experience-role { font-size: 0.72rem; margin-bottom: 16px; }
 #work .experience-copy .company-title { font-size: 1.75rem; }
 #work .experience-copy .company-title svg { width: 26px; height: 26px; }
+
+/* The two faces roll vertically through the wordmark window. */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  line-height: 1;
+}
+.wordmark-window {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: middle;
+  padding-inline: 2px;
+  margin-inline: -2px;
+  perspective: 160px;
+}
+.wordmark-face {
+  grid-area: 1 / 1;
+  display: block;
+  line-height: 1.2;
+  transition: transform 420ms cubic-bezier(.22,.75,.25,1);
+  backface-visibility: hidden;
+}
+.wordmark-front { color: var(--ink); transform: translateY(0) rotateX(0); }
+.wordmark-next { color: var(--name-accent); transform: translateY(-110%) rotateX(-65deg); }
+.wordmark:is(:hover, :focus-visible) .wordmark-front { transform: translateY(110%) rotateX(65deg); }
+.wordmark:is(:hover, :focus-visible) .wordmark-next { transform: translateY(0) rotateX(0); }
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-face { transition: none; }
+}
